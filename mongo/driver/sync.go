@@ -297,6 +297,23 @@ func isAtlasUnauthorizedError(err error) bool {
 	return false
 }
 
+// commandNotFoundCode is the code MongoDB answers a command it does not know
+// with.
+const commandNotFoundCode = 59
+
+// isCommandNotFoundError reports whether the server refused a command because
+// it does not implement it. A service that speaks MongoDB's protocol without
+// every command, such as Oracle Database API for MongoDB, answers usersInfo
+// with CommandNotFound. The name is checked beside the code so an answer that
+// names the error with another code is read the same way.
+func isCommandNotFoundError(err error) bool {
+	var commandError mongo.CommandError
+	if !errors.As(err, &commandError) {
+		return false
+	}
+	return commandError.Code == commandNotFoundCode || commandError.Name == "CommandNotFound"
+}
+
 func convertEmptyInterfaceToInt64(value any) (int64, error) {
 	// NOTE: convert uint64 to int64 may cause overflow. But we don't care about it.
 	switch v := value.(type) {

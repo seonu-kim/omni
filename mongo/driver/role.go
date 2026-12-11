@@ -50,6 +50,10 @@ func (d *Driver) getInstanceRoles(ctx context.Context) ([]*driver.Role, error) {
 			slog.Info("Skip getting user list because the user is not authorized to run the command 'usersInfo' in atlas cluster M0/M2/M5")
 			return nil, nil
 		}
+		if isCommandNotFoundError(err) {
+			slog.Info("Skip getting user list because the server does not implement the command 'usersInfo'", slog.String("error", err.Error()))
+			return nil, nil
+		}
 		return nil, fmt.Errorf("cannot run usersInfo command: %w", err)
 	}
 	users, err := decodeUsers(commandResult)
